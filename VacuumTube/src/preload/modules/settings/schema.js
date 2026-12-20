@@ -43,6 +43,7 @@ module.exports = (locale) => [
                 rows: [
                     { type: 'toggle', key: 'pause_on_blur' },
                     { type: 'toggle', key: 'default_guest_mode' },
+                    { type: 'toggle', key: 'media_bridge', hide: process.platform !== 'win32' },
                     { type: 'toggle', key: 'screensaver_enabled' },
                     { type: 'choice', key: 'screensaver_timeout', options: [ 1, 2, 5, 10, 15, 30 ], format: formatUnit('minute'), dependsOn: 'screensaver_enabled' },
                     { type: 'choice', key: 'screensaver_dim_percentage', options: [ 50, 75, 90, 100 ], format: formatUnit('percent', 'short'), dependsOn: 'screensaver_enabled' }

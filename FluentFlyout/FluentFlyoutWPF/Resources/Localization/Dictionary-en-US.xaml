@@ -299,6 +299,11 @@ You can help contribute translations on</System:String>
     <System:String x:Key="TaskbarWidgetScrollVolumeDescription">Use the mouse wheel over the taskbar widget to adjust volume</System:String>
     <System:String x:Key="TaskbarWidgetScrollVolumeMaster">On (Master Volume)</System:String>
     <System:String x:Key="TaskbarWidgetScrollVolumePlayer">On (Player Volume)</System:String>
+    <System:String x:Key="TaskbarScrollVolumeTitle">Scroll on the Taskbar to Adjust Volume</System:String>
+    <System:String x:Key="TaskbarScrollVolumeDescription">Use the mouse wheel anywhere on the taskbar to adjust the master volume</System:String>
+    <System:String x:Key="MediaBridgeLike">Like</System:String>
+    <System:String x:Key="MediaBridgeUnlike">Remove like</System:String>
+    <System:String x:Key="MediaBridgeSkipSegment">Skip SponsorBlock segment</System:String>
     <System:String x:Key="VolumeFlyoutTitle">Volume Flyout</System:String>
     <System:String x:Key="VolumeFlyoutDescription">A standalone volume control flyout that expands into a volume mixer, replacing the default Windows volume interface.</System:String>
     <System:String x:Key="EnableVolumeFlyoutTitle">Enable Volume Flyout</System:String>

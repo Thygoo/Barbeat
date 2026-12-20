@@ -547,6 +547,12 @@ public partial class UserSettings : ObservableObject
     public partial int TaskbarWidgetScrollVolumeMode { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether scrolling anywhere on the taskbar adjusts the master volume.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool TaskbarScrollVolumeEnabled { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the taskbar widget scrolling text should loop forever.
     /// </summary>
     [ObservableProperty]
@@ -810,7 +816,7 @@ public partial class UserSettings : ObservableObject
         PlayerInfoEnabled = true;
         RepeatEnabled = false;
         ShuffleEnabled = false;
-        Startup = true;
+        Startup = false;
         Duration = 3000;
         NextUpEnabled = false;
         NextUpDuration = 2000;
@@ -868,6 +874,7 @@ public partial class UserSettings : ObservableObject
         TaskbarWidgetAnimated = true;
         TaskbarWidgetScrollingEnabled = false;
         TaskbarWidgetScrollVolumeMode = 1;
+        TaskbarScrollVolumeEnabled = true;
         TaskbarWidgetScrollingTextSpeed = 20;
         TaskbarWidgetScrollingTextLoopForever = false;
         TaskbarVisualizerEnabled = false;

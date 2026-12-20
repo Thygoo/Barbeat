@@ -232,6 +232,22 @@
                                     Style="{StaticResource MicaWPF.Styles.TransparentButton}" VerticalAlignment="Center">
                                     <ui:SymbolIcon Name="SymbolShuffle" Symbol="ArrowShuffleOff24" Filled="false" Opacity="0.5" FontSize="18"/>
                                 </controls:Button>
+                                <!-- only shown for Pear Desktop and VacuumTube, see MainWindow.MediaBridge.cs -->
+                                <controls:Button
+                                    Height="28" Width="28" Name="ControlLike"
+                                    Margin="8,0,0,0" Click="Like_Click" Focusable="False"
+                                    Style="{StaticResource MicaWPF.Styles.TransparentButton}" VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                                    <ui:SymbolIcon Name="SymbolLike" Symbol="ThumbLike20" Opacity="0.5" FontSize="18"/>
+                                </controls:Button>
+                                <controls:Button
+                                    Height="28" Width="28" Name="ControlSkipSegment"
+                                    Margin="8,0,0,0" Click="SkipSegment_Click" Focusable="False"
+                                    Style="{StaticResource MicaWPF.Styles.TransparentButton}" VerticalAlignment="Center"
+                                    ToolTip="{DynamicResource MediaBridgeSkipSegment}" ToolTipService.ShowOnDisabled="True"
+                                    Visibility="Collapsed">
+                                    <ui:SymbolIcon Name="SymbolSkipSegment" Symbol="FastForward20" FontSize="18"/>
+                                </controls:Button>
                             </StackPanel>
                                 
                             <ui:SplitButton Name="MediaIdButton" Grid.Column="1" Padding="0" Height="28" Width="Auto" MaxWidth="90"

@@ -40,6 +40,7 @@ const permissions = require('./permissions.js')
 const updater = require('./updater.js')
 const userstyles = require('./userstyles.js')
 const ua = require('./ua.js')
+const mediaBridge = require('./media-bridge/index.js')
 
 //code
 const youtubeUrl = 'https://www.youtube.com/tv'
@@ -258,6 +259,10 @@ async function main() {
             updater.onPreferenceChanged()
         }
 
+        if ('media_bridge' in newConfig) {
+            mediaBridge.setEnabled(process.platform === 'win32' && config.media_bridge)
+        }
+
         event.returnValue = config;
     })
 
@@ -302,6 +307,7 @@ async function main() {
     })
 
     userstyles.setup({ userData, getWindow: () => win })
+    mediaBridge.setup({ getWindow: () => win, enabled: process.platform === 'win32' && config.media_bridge })
 
     await createWindow()
 

@@ -189,6 +189,7 @@ public partial class MainWindow : MicaWindow
         mediaManager.OnAnySessionClosed += MediaManager_OnAnySessionClosed;
 
         InitializeHeadsetControls();
+        InitializeMediaBridge();
 
         WM_TASKBARCREATED = RegisterWindowMessage("TaskbarCreated");
         WM_SHELLHOOK = RegisterWindowMessage("SHELLHOOK");
@@ -408,22 +409,25 @@ public partial class MainWindow : MicaWindow
     public async Task<bool> TrySkipPreviousAsync()
     {
         var focusedSession = GetActiveMediaSession();
-        if (focusedSession == null) return false;
-        return await focusedSession.ControlSession.TrySkipPreviousAsync();
+        if (focusedSession == null) return await TryBridgeCommandAsync(GetFallbackBridge(), "prev");
+        return await focusedSession.ControlSession.TrySkipPreviousAsync()
+            || await TryBridgeCommandAsync(_bridge.FindForSession(focusedSession.Id), "prev");
     }
 
     public async Task<bool> TryTogglePlayPauseAsync()
     {
         var focusedSession = GetActiveMediaSession();
-        if (focusedSession == null) return false;
-        return await focusedSession.ControlSession.TryTogglePlayPauseAsync();
+        if (focusedSession == null) return await TryBridgeCommandAsync(GetFallbackBridge(), "togglePlay");
+        return await focusedSession.ControlSession.TryTogglePlayPauseAsync()
+            || await TryBridgeCommandAsync(_bridge.FindForSession(focusedSession.Id), "togglePlay");
     }
 
     public async Task<bool> TrySkipNextAsync()
     {
         var focusedSession = GetActiveMediaSession();
-        if (focusedSession == null) return false;
-        return await focusedSession.ControlSession.TrySkipNextAsync();
+        if (focusedSession == null) return await TryBridgeCommandAsync(GetFallbackBridge(), "next");
+        return await focusedSession.ControlSession.TrySkipNextAsync()
+            || await TryBridgeCommandAsync(_bridge.FindForSession(focusedSession.Id), "next");
     }
 
     public async Task<bool> TryOpenMediaPlayerAsync()
@@ -725,8 +729,7 @@ public partial class MainWindow : MicaWindow
         var activeSession = GetActiveMediaSession();
         if (!mediaManager.IsStarted || activeSession == null)
         {
-            taskbarWindow?.UpdateUi("-", "-", null, GlobalSystemMediaTransportControlsSessionPlaybackStatus.Closed);
-            UpdateTaskbarPlaybackProgress();
+            UpdateTaskbarWithoutSession();
             return;
         }
 
@@ -822,8 +825,7 @@ public partial class MainWindow : MicaWindow
         var focusedSession = GetActiveMediaSession();
         if (focusedSession == null)
         {
-            taskbarWindow?.UpdateUi("-", "-", null, GlobalSystemMediaTransportControlsSessionPlaybackStatus.Closed);
-            UpdateTaskbarPlaybackProgress();
+            UpdateTaskbarWithoutSession();
             return;
         }
 
@@ -862,8 +864,7 @@ public partial class MainWindow : MicaWindow
         var currentActiveSession = GetActiveMediaSession();
         if (currentActiveSession == null)
         {
-            taskbarWindow?.UpdateUi("-", "-", null, GlobalSystemMediaTransportControlsSessionPlaybackStatus.Closed);
-            UpdateTaskbarPlaybackProgress();
+            UpdateTaskbarWithoutSession();
             return;
         }
 
@@ -1113,7 +1114,8 @@ public partial class MainWindow : MicaWindow
     public async void ShowMediaFlyout(bool toggleMode = false, bool forceShow = false, bool withVolume = false)
     {
         var activeSession = GetActiveMediaSession();
-        if (activeSession == null ||
+        var fallbackState = activeSession == null ? GetFallbackBridge()?.State : null;
+        if ((activeSession == null && fallbackState == null) ||
             (!forceShow && !SettingsManager.Current.MediaFlyoutEnabled) ||
             FullscreenDetector.IsFullscreenApplicationRunning())
             return;
@@ -1139,9 +1141,16 @@ public partial class MainWindow : MicaWindow
             return;
         }
 
-        UpdateUI(activeSession);
-        if (_seekBarEnabled)
-            HandlePlayBackState(activeSession.ControlSession.GetPlaybackInfo().PlaybackStatus);
+        if (activeSession != null)
+        {
+            UpdateUI(activeSession);
+            if (_seekBarEnabled)
+                HandlePlayBackState(activeSession.ControlSession.GetPlaybackInfo().PlaybackStatus);
+        }
+        else
+        {
+            UpdateUIFromBridge(fallbackState!);
+        }
 
         if (nextUpWindow != null) // close NextUpWindow if it's open
         {
@@ -1233,6 +1242,7 @@ public partial class MainWindow : MicaWindow
         Dispatcher.Invoke(() =>
         {
             UpdateMediaFlyoutCloseButtonVisibility();
+            UpdateBridgeButtons();
             this.EnableBackdrop(); // ensures the backdrop is enabled as sometimes it gets disabled
 
             if (mediaSession == null)
@@ -1420,7 +1430,7 @@ public partial class MainWindow : MicaWindow
             extraWidth += SettingsManager.Current.ShuffleEnabled ? 36 : 0;
             extraWidth += SettingsManager.Current.PlayerInfoEnabled ? 90 : 0;
             // keep minimum width at 72 even if all extra features are disabled to prevent the widget from being too small
-            extraWidth = Math.Max(extraWidth, 72);
+            extraWidth = Math.Max(extraWidth + (_bridgeButtonsVisible ? BridgeButtonsWidth : 0), 72);
 
             int extraHeight = SettingsManager.Current.SeekbarEnabled && _mediaSessionSupportsSeekbar ? 36 : 0;
 
@@ -1443,6 +1453,12 @@ public partial class MainWindow : MicaWindow
                 {
                     SongInfoStackPanel.Width -= 36;
                     ControlsStackPanelContainer.Width += 44;
+                }
+                if (_bridgeButtonsVisible)
+                {
+                    Width += BridgeButtonsWidth;
+                    BodyStackPanel.Width += BridgeButtonsWidth;
+                    ControlsStackPanelContainer.Width += BridgeButtonsWidth;
                 }
             }
             else // normal layout
@@ -1574,6 +1590,10 @@ public partial class MainWindow : MicaWindow
             if (seekPosition == TimeSpan.Zero) seekPosition = TimeSpan.FromSeconds(1);
             await session.ControlSession.TryChangePlaybackPositionAsync(seekPosition.Ticks);
         }
+        else
+        {
+            await TryBridgeCommandAsync(GetFallbackBridge(), "seek", Seekbar.Value);
+        }
         _isDragging = false;
     }
 
@@ -1659,6 +1679,7 @@ public partial class MainWindow : MicaWindow
             mediaManager.OnAnySessionClosed -= MediaManager_OnAnySessionClosed;
 
             DisposeHeadsetControls();
+            DisposeMediaBridge();
 
             // dispose managed resources
             _positionTimer?.Change(Timeout.Infinite, Timeout.Infinite);

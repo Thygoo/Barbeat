@@ -46,13 +46,13 @@ test('creates a default config with overrides when there is none', (t) => {
 
 test('backs up an invalid config to .old and falls back to defaults', (t) => {
     const userData = createUserData(t)
-    fs.writeFileSync(path.join(userData, 'config.json'), '{ "adblock": false, }') //trailing comma
+    fs.writeFileSync(path.join(userData, 'config.json'), '{ "adblock": true, }') //trailing comma
 
     const config = loadConfigManager(t, userData).init()
 
-    assert.equal(config.adblock, true)
-    assert.equal(fs.readFileSync(path.join(userData, 'config.json.old'), 'utf-8'), '{ "adblock": false, }')
-    assert.equal(readJson(path.join(userData, 'config.json')).adblock, true)
+    assert.equal(config.adblock, false)
+    assert.equal(fs.readFileSync(path.join(userData, 'config.json.old'), 'utf-8'), '{ "adblock": true, }')
+    assert.equal(readJson(path.join(userData, 'config.json')).adblock, false)
 })
 
 test('treats null and arrays as invalid', (t) => {
@@ -69,13 +69,13 @@ test('treats null and arrays as invalid', (t) => {
 
 test('keeps existing values and saves defaults for missing keys on init', (t) => {
     const userData = createUserData(t)
-    fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ adblock: false }))
+    fs.writeFileSync(path.join(userData, 'config.json'), JSON.stringify({ adblock: true }))
 
     const config = loadConfigManager(t, userData).init()
     const saved = readJson(path.join(userData, 'config.json'))
 
-    assert.equal(config.adblock, false)
-    assert.equal(saved.adblock, false)
+    assert.equal(config.adblock, true)
+    assert.equal(saved.adblock, true)
     assert.equal(saved.sponsorblock_uuid, config.sponsorblock_uuid) //otherwise a new one would be generated every launch
 
     const relaunched = loadConfigManager(t, userData).init()

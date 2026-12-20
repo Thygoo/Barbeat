@@ -997,6 +997,10 @@
         "visualizer-type": "Visualizer Type"
       },
       "name": "Visualizer"
+    },
+    "windows-smtc-bridge": {
+      "description": "Shows the current song in the Windows media controls, and lets FluentFlyout like songs and skip SponsorBlock segments",
+      "name": "Windows Media Controls Bridge"
     }
   }
 }

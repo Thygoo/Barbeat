@@ -15,7 +15,7 @@ let config = {}
 
 const defaults = { //mess
     volume: 100, //video volume (0-100)
-    adblock: true, //block ads
+    adblock: false, //block ads (opt-in, so it's the user's own choice)
     sponsorblock: false, //enable sponsorblock
     sponsorblock_uuid: crypto.randomUUID(), //sponsorblock wants to track this per user so you can ask it for stats later
     sponsorblock_skip_sponsor: true,
@@ -56,6 +56,7 @@ const defaults = { //mess
     touch_overlay: true, //whether or not to enable the touch overlay interface when touch is detected
     controller_support: true, //whether or not to enable game controller support
     device_discoverability: true, //whether or not to enable DIAL support
+    media_bridge: true, //whether or not to show what's playing in the windows media controls and FluentFlyout
     auto_update: true, //whether or not to download and install updates automatically (only on installs that support it)
     screensaver_enabled: false, //whether or not to enable the inactivity dimmer screensaver
     screensaver_timeout: 5, //inactivity time in minutes before dimming

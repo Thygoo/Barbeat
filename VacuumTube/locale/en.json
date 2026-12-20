@@ -169,6 +169,10 @@
             "title": "No Window Decorations",
             "description": "Disables window decorations, including the title bar and window border. Relaunch after toggling"
         },
+        "media_bridge": {
+            "title": "Windows Media Controls",
+            "description": "Shows what's playing in the Windows media controls, and lets FluentFlyout like videos and skip SponsorBlock segments"
+        },
         "keep_on_top": {
             "title": "Keep on Top",
             "description": "Enables Keep on Top, and makes VacuumTube launch with the window pinned on top of every other window"
