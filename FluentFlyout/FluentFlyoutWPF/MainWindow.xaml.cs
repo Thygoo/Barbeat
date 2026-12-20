@@ -1111,7 +1111,7 @@ public partial class MainWindow : MicaWindow
     /// Passed by the manual triggers (tray icon, taskbar widget) so the two stay in sync;
     /// the media and volume key handlers already show both on their own.
     /// </param>
-    public async void ShowMediaFlyout(bool toggleMode = false, bool forceShow = false, bool withVolume = false)
+    public async void ShowMediaFlyout(bool toggleMode = false, bool forceShow = false, bool withVolume = false, bool byHover = false)
     {
         var activeSession = GetActiveMediaSession();
         var fallbackState = activeSession == null ? GetFallbackBridge()?.State : null;
@@ -1158,6 +1158,7 @@ public partial class MainWindow : MicaWindow
             nextUpWindow = null;
         }
 
+        _openedByHover = byHover || (_openedByHover && !_isHiding); // using its buttons can show it again
         if (_isHiding == true)
         {
             _isHiding = false;
@@ -1178,7 +1179,7 @@ public partial class MainWindow : MicaWindow
             {
                 await Task.Delay(100, token); // check if mouse is over every 100ms
 
-                bool mouseOverMedia = WindowHelper.IsMouseOverWindow(this);
+                bool mouseOverMedia = WindowHelper.IsMouseOverWindow(this) || IsHoveringTaskbarWidget();
                 bool mouseOverVolume = SettingsManager.Current.VolumeControlAboveMediaFlyout
                     && SettingsManager.Current.VolumeControlEnabled
                     && volumeMixerWindow != null
@@ -1187,9 +1188,9 @@ public partial class MainWindow : MicaWindow
 
                 if (!mouseOverMedia && !mouseOverVolume && !SettingsManager.Current.MediaFlyoutAlwaysDisplay)
                 {
-                    await Task.Delay(SettingsManager.Current.Duration, token);
+                    await Task.Delay(_openedByHover ? HoverCloseDelay : SettingsManager.Current.Duration, token);
 
-                    mouseOverMedia = WindowHelper.IsMouseOverWindow(this);
+                    mouseOverMedia = WindowHelper.IsMouseOverWindow(this) || IsHoveringTaskbarWidget();
                     mouseOverVolume = SettingsManager.Current.VolumeControlAboveMediaFlyout
                         && SettingsManager.Current.VolumeControlEnabled
                         && volumeMixerWindow != null

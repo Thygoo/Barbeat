@@ -13,7 +13,8 @@ using Windows.Media.Control;
 
 namespace FluentFlyoutWPF;
 
-// Likes, SponsorBlock and fallback metadata from Pear Desktop and VacuumTube, and scrolling on the taskbar for volume
+// Likes, SponsorBlock and fallback metadata from Pear Desktop and VacuumTube, scrolling on the taskbar for volume,
+// and hovering over the taskbar widget for the flyout
 public partial class MainWindow
 {
     private const float TaskbarScrollVolumeStep = 0.02f; // per wheel notch, same as the taskbar widget
@@ -28,6 +29,10 @@ public partial class MainWindow
     private readonly WebSocketBridgeService _bridge = new();
     private TaskbarScrollHook? _taskbarScrollHook;
     private int _pendingTaskbarScroll;
+
+    private const int HoverOpenDelay = 250; // so passing over the widget doesn't open it
+    private const int HoverCloseDelay = 600; // enough to move from the widget to the flyout
+    private bool _openedByHover;
 
     private bool _bridgeButtonsVisible;
     private string? _bridgeArtworkUrl;
@@ -76,6 +81,23 @@ public partial class MainWindow
         {
             Logger.Error(ex, "Failed to change the volume by scrolling on the taskbar");
         }
+    }
+
+    #endregion
+
+    #region Taskbar widget hovering
+
+    private bool IsHoveringTaskbarWidget() =>
+        SettingsManager.Current.TaskbarWidgetHoverFlyoutEnabled && taskbarWindow?.Widget.IsMouseOver == true;
+
+    /// <summary>Called when the cursor enters the widget, so a flyout that was closed by clicking stays closed.</summary>
+    internal async void OnTaskbarWidgetHovered()
+    {
+        if (!SettingsManager.Current.TaskbarWidgetHoverFlyoutEnabled) return;
+
+        await Task.Delay(HoverOpenDelay);
+        if (IsHoveringTaskbarWidget() && !IsFlyoutShown)
+            ShowMediaFlyout(byHover: true);
     }
 
     #endregion
@@ -161,7 +183,7 @@ public partial class MainWindow
         {
             // the width changed, so the flyout has to be placed again
             _isHiding = true;
-            ShowMediaFlyout(forceShow: true);
+            ShowMediaFlyout(forceShow: true, byHover: _openedByHover);
         }
     }
 

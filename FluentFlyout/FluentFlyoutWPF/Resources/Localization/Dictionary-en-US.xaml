@@ -301,6 +301,8 @@ You can help contribute translations on</System:String>
     <System:String x:Key="TaskbarWidgetScrollVolumePlayer">On (Player Volume)</System:String>
     <System:String x:Key="TaskbarScrollVolumeTitle">Scroll on the Taskbar to Adjust Volume</System:String>
     <System:String x:Key="TaskbarScrollVolumeDescription">Use the mouse wheel anywhere on the taskbar to adjust the master volume</System:String>
+    <System:String x:Key="TaskbarWidgetHoverFlyoutTitle">Open the Media Flyout on Hover</System:String>
+    <System:String x:Key="TaskbarWidgetHoverFlyoutDescription">It stays open until the cursor leaves both the widget and the flyout</System:String>
     <System:String x:Key="MediaBridgeLike">Like</System:String>
     <System:String x:Key="MediaBridgeUnlike">Remove like</System:String>
     <System:String x:Key="MediaBridgeSkipSegment">Skip SponsorBlock segment</System:String>

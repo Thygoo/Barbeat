@@ -41,6 +41,7 @@ const updater = require('./updater.js')
 const userstyles = require('./userstyles.js')
 const ua = require('./ua.js')
 const mediaBridge = require('./media-bridge/index.js')
+const adblockRules = require('./adblock-rules.js')
 
 //code
 const youtubeUrl = 'https://www.youtube.com/tv'
@@ -263,8 +264,25 @@ async function main() {
             mediaBridge.setEnabled(process.platform === 'win32' && config.media_bridge)
         }
 
+        if (newConfig.adblock) {
+            rules.update()
+        }
+
         event.returnValue = config;
     })
+
+    const rules = adblockRules.create({
+        file: path.join(userData, 'adblock-rules.json'),
+        fetch: (...args) => electron.net.fetch(...args),
+        isEnabled: () => config.adblock,
+        onChange: (newRules) => win?.webContents.send('adblock-rules', newRules)
+    })
+
+    electron.ipcMain.on('get-adblock-rules', (event) => {
+        event.returnValue = rules.get()
+    })
+
+    rules.start()
 
     //etc helpers
     electron.ipcMain.handle('is-focused', () => {

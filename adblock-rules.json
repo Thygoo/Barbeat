@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "playerKeys": ["playerAds", "adPlacements", "adSlots"],
+  "feedRenderers": ["adSlotRenderer", "promoShelfRenderer"],
+  "feedContentTypes": ["TILE_CONTENT_TYPE_VIDEO_AD"]
+}

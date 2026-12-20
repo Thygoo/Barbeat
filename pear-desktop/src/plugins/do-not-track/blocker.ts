@@ -5,6 +5,8 @@ import { ElectronBlocker } from '@ghostery/adblocker-electron';
 import { app, net } from 'electron';
 import * as z from 'zod';
 
+const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 let blocker: ElectronBlocker | undefined;
 
 const TbSourcesSchema = z.object({
@@ -30,12 +32,19 @@ export const loadTrackerBlockerEngine = async (
           write: promises.writeFile,
         }
       : undefined;
+  const cacheAge = cachingOptions
+    ? await promises.stat(cachingOptions.path).then(
+        ({ mtimeMs }) => Date.now() - mtimeMs,
+        () => Infinity,
+      )
+    : Infinity;
   const tbSources = TbSourcesSchema.safeParse(
-    await (
-      await net.fetch(
+    await net
+      .fetch(
         'https://raw.githubusercontent.com/organization/tb-list/refs/heads/main/tb.json',
       )
-    ).json(),
+      .then((response) => response.json())
+      .catch(() => null),
   );
   const lists = [
     ...((disableDefaultLists && !Array.isArray(disableDefaultLists)) ||
@@ -47,9 +56,17 @@ export const loadTrackerBlockerEngine = async (
     ...additionalBlockLists,
   ];
 
-  try {
-    blocker = await ElectronBlocker.fromLists(
-      (url: string) => net.fetch(url),
+  const load = (useCache: boolean) => {
+    if (!useCache && lists.length === 0 && !disableDefaultLists) {
+      throw new Error('The default blocklists could not be downloaded');
+    }
+
+    return ElectronBlocker.fromLists(
+      async (url: string) => {
+        const response = await net.fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+        return response;
+      },
       lists,
       {
         enableCompression: true,
@@ -58,8 +75,28 @@ export const loadTrackerBlockerEngine = async (
         // Allowing to define multiple webRequest listeners
         loadNetworkFilters: session !== undefined,
       },
-      cachingOptions,
+      cachingOptions && {
+        ...cachingOptions,
+        // An unreadable cache makes it download the lists again
+        read: useCache
+          ? cachingOptions.read
+          : () => Promise.reject(new Error('Outdated')),
+      },
     );
+  };
+
+  try {
+    if (cacheAge < CACHE_MAX_AGE_MS) {
+      blocker = await load(true);
+    } else {
+      try {
+        blocker = await load(false);
+      } catch (error) {
+        if (cacheAge === Infinity) throw error;
+        console.warn('Failed to update blocklists, using the old ones', error);
+        blocker = await load(true);
+      }
+    }
     if (session) {
       blocker.enableBlockingInSession(session);
     }

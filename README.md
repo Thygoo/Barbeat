@@ -18,7 +18,7 @@ Please report problems with this version here, not to the original authors.
 
 ## What was added
 
-The first commit holds the unmodified originals, so the [second one](../../commits/main) shows every change. They're based on:
+The first commit holds the unmodified originals, so [comparing with it](../../compare/42a2ba5...main) shows every change. They're based on:
 
 - Pear Desktop [`d0e0f312`](https://github.com/pear-devs/pear-desktop/commit/d0e0f312)
 - VacuumTube [`522593f`](https://github.com/shy1132/VacuumTube/commit/522593f)
@@ -32,6 +32,7 @@ The first commit holds the unmodified originals, so the [second one](../../commi
 
 - Like and Skip buttons in the flyout, shown only for a connected Pear Desktop or VacuumTube. Skip lights up inside a SponsorBlock segment.
 - Titles, covers and controls from those two apps even when Windows has no media session for them.
+- The flyout can open while you hover over the taskbar widget, and stays open while you use its buttons. Turn this on in the Taskbar Widget settings.
 - Scrolling anywhere on the taskbar changes the volume. You can turn this off on the System settings page.
 
 Other media apps keep working as they do in the original.
@@ -59,8 +60,17 @@ These are off by default. Turning them on is your choice, and blocking ads may g
 | Ads and tracking | Plugins > Do Not Track | Settings > Block Ads (ads only) |
 | Skip segments automatically | Plugins > SponsorBlock | Settings > SponsorBlock |
 
+#### Blocking rules update themselves
+
+While ad blocking is on, both players check [`adblock-rules.json`](adblock-rules.json) when they start and every 6 hours, so most fixes don't need a new version of the apps. The file only lists names of fields to remove and can't run code. If it can't be downloaded or isn't valid, the last working rules stay in use.
+
+To change the rules, edit the file and raise `version`; players ignore a version they already have. If YouTube changes how ads work altogether, the apps themselves still need an update.
+
+Pear Desktop's "With blocklists" mode uses community lists instead, and now refreshes them daily.
+
 ## Privacy
 
+- While ad blocking is on, the players download the rules file from GitHub, which sees your IP address as with any download.
 - The local servers only accept connections from your own PC, and refuse any that come from a website.
 - To find segments, the bridges send SponsorBlock only the first four characters of a hash of the video ID, so it can't tell which video you're watching. The apps' own automatic skipping, if you turn it on, sends the full ID.
 - FluentFlyout's anonymous telemetry works as in the original, and can be turned off in its settings.

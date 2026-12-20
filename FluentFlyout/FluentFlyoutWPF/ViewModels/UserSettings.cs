@@ -547,6 +547,12 @@ public partial class UserSettings : ObservableObject
     public partial int TaskbarWidgetScrollVolumeMode { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the media flyout opens while the cursor is over the taskbar widget.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool TaskbarWidgetHoverFlyoutEnabled { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether scrolling anywhere on the taskbar adjusts the master volume.
     /// </summary>
     [ObservableProperty]
@@ -875,6 +881,7 @@ public partial class UserSettings : ObservableObject
         TaskbarWidgetScrollingEnabled = false;
         TaskbarWidgetScrollVolumeMode = 1;
         TaskbarScrollVolumeEnabled = true;
+        TaskbarWidgetHoverFlyoutEnabled = false;
         TaskbarWidgetScrollingTextSpeed = 20;
         TaskbarWidgetScrollingTextLoopForever = false;
         TaskbarVisualizerEnabled = false;

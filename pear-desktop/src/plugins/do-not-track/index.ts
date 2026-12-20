@@ -1,4 +1,9 @@
-import { contextBridge, webFrame, type BrowserWindow } from 'electron';
+import {
+  contextBridge,
+  ipcRenderer,
+  webFrame,
+  type BrowserWindow,
+} from 'electron';
 
 import { t } from '@/i18n';
 import { createPlugin } from '@/utils';
@@ -8,9 +13,27 @@ import {
   loadTrackerBlockerEngine,
   unloadTrackerBlockerEngine,
 } from './blocker';
-import { inject, isInjected } from './injectors/inject';
+import { inject, isInjected, setRules } from './injectors/inject';
 import injectCliqzPreload from './injectors/inject-cliqz-preload';
+import { RulesUpdater } from './rules-updater';
 import { blockers } from './types';
+
+import type { BlockerRules } from './rules';
+
+const GET_RULES = 'do-not-track:get-rules';
+const RULES_CHANGED = 'do-not-track:rules-changed';
+
+const injectInPlayer = async (script: string) => {
+  // The built-in rules apply until these arrive, as waiting could let the page load first
+  ipcRenderer.on(RULES_CHANGED, (_, rules: BlockerRules) => setRules(rules));
+  ipcRenderer
+    .invoke(GET_RULES)
+    .then((rules: BlockerRules) => setRules(rules))
+    .catch(console.error);
+
+  inject(contextBridge);
+  await webFrame.executeJavaScript(script);
+};
 
 export interface TrackerBlockerConfig {
   /**
@@ -71,11 +94,20 @@ export default createPlugin({
   },
   backend: {
     mainWindow: null as BrowserWindow | null,
-    async start({ getConfig, window }) {
+    rulesUpdater: null as RulesUpdater | null,
+    async start({ getConfig, ipc, window }) {
+      const rulesUpdater = new RulesUpdater((rules) =>
+        ipc.send(RULES_CHANGED, rules),
+      );
+      this.rulesUpdater = rulesUpdater;
+      ipc.handle(GET_RULES, () => rulesUpdater.get());
+
       const config = await getConfig();
       this.mainWindow = window;
 
-      if (config.blocker === blockers.WithBlocklists) {
+      if (config.blocker === blockers.InPlayer) {
+        rulesUpdater.start();
+      } else {
         await loadTrackerBlockerEngine(
           window.webContents.session,
           config.cache,
@@ -84,12 +116,18 @@ export default createPlugin({
         );
       }
     },
-    stop({ window }) {
+    stop({ ipc, window }) {
+      this.rulesUpdater?.stop();
+      ipc.removeHandler(GET_RULES);
+
       if (isBlockerEnabled(window.webContents.session)) {
         unloadTrackerBlockerEngine(window.webContents.session);
       }
     },
     async onConfigChange(newConfig) {
+      if (newConfig.blocker === blockers.InPlayer) this.rulesUpdater?.start();
+      else this.rulesUpdater?.stop();
+
       if (this.mainWindow) {
         if (
           newConfig.blocker === blockers.WithBlocklists &&
@@ -123,16 +161,14 @@ export default createPlugin({
       const config = await getConfig();
 
       if (config.blocker === blockers.InPlayer && !isInjected()) {
-        inject(contextBridge);
-        await webFrame.executeJavaScript(this.script);
+        await injectInPlayer(this.script);
       } else if (config.blocker === blockers.WithBlocklists) {
         await injectCliqzPreload();
       }
     },
     async onConfigChange(newConfig) {
       if (newConfig.blocker === blockers.InPlayer && !isInjected()) {
-        inject(contextBridge);
-        await webFrame.executeJavaScript(this.script);
+        await injectInPlayer(this.script);
       }
     },
   },

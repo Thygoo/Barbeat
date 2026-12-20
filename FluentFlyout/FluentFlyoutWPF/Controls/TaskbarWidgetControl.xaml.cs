@@ -444,6 +444,7 @@ public partial class TaskbarWidgetControl : UserControl
     {
         if (string.IsNullOrEmpty(SongTitle.Text + SongArtist.Text)) return;
 
+        _mainWindow?.OnTaskbarWidgetHovered();
         RefreshAppVolumeTooltip();
 
         SolidColorBrush targetBackgroundBrush;
